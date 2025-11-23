@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal da Leitura - Puro</title>
+
+    <style>
+        :root {
+            --bg-dark: #0d0d0d;
+            --card-dark: #1a1a1a;
+            --accent: #ff7a00;
+            --text-light: #ffffff;
+            --text-muted: #9ca3af;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        .fade-container {
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .hidden-opacity {
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+        }
+
+        .visible-opacity {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        #login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        #login-container>div {
+            background-color: #111827;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 384px;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            outline: none;
+            background-color: #1f2937;
+            color: var(--text-light);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.5);
+        }
+
+        .main-btn,
+        .nav-btn,
+        .action-btn {
+            box-sizing: border-box;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.2s, transform 0.1s;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            border: none;
+            text-align: center;
+        }
+
+        #authBtn {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--text-light);
+            border: 1px solid transparent;
+        }
+
+        #authBtn:hover {
+            background-color: #e56c00;
+            transform: translateY(-1px);
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #111;
+            padding: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid #1f2937;
+        }
+
+        nav h1 {
+            margin: 0 0 1rem 0;
+            font-size: 1.5rem;
+        }
+
+        nav>div:nth-child(2) {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        nav .nav-btn {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        nav .nav-btn:hover {
+            background-color: var(--accent);
+            color: var(--text-light);
+        }
+
+        #logoutBtn {
+            background-color: #dc2626;
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        #logoutBtn:hover {
+            background-color: #b91c1c;
+        }
+
+        @media (min-width: 640px) {
+            nav {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            nav>div:nth-child(1) {
+                margin: 0;
+            }
+
+            nav>div:nth-child(2) {
+                margin-bottom: 0;
+                order: 2;
+            }
+
+            nav>div:nth-child(3) {
+                order: 3;
+            }
+        }
+
+        .content-padding {
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 512px;
+        }
+
+        #searchInput {
+            padding: 0.875rem 1.0rem;
+        }
+
+        .book-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .book-card {
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            background-color: var(--card-dark);
+            transition: box-shadow 0.3s, transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-card:hover {
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .book-card img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .book-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .book-card p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .book-card .action-btn {
+            width: 100%;
+            margin-top: auto;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .btn-alugar {
+            background-color: var(--accent);
+        }
+
+        .btn-alugar:hover {
+            background-color: #e56c00;
+        }
+
+        .btn-devolver {
+            background-color: #dc2626;
+        }
+
+        .btn-devolver:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-reservado {
+            background-color: #d97706;
+        }
+
+        .btn-reservado:hover {
+            background-color: #b45309;
+        }
+
+        .btn-reservar {
+            background-color: #3b82f6;
+        }
+
+        .btn-reservar:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-cancelar {
+            background-color: #6b7280;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #4b5563;
+        }
+
+        #feedback-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 200;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            transform: translateX(100%);
+            opacity: 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            max-width: 300px;
+            text-align: center;
+        }
+
+        .feedback-success {
+            background-color: #16a34a;
+        }
+
+        .feedback-error {
+            background-color: #dc2626;
+        }
+
+        .feedback-info {
+            background-color: #2563eb;
+        }
+
+        .feedback-warning {
+            background-color: #d97706;
+        }
+
+        .translate-x-0 {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        #authTitle {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-align: center;
+            color: var(--accent);
+        }
+
+        #authSubtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-info h2 {
+            font-size: 0.875rem;
+            color: #d1d5db;
+        }
+
+        .user-info strong {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <div id="login-container" class="fade-container">
+        <div>
+            <h1 id="authTitle">Login</h1>
+            <p id="authSubtitle">Seja Bem-vindo(a) ao Portal da Leitura</p>
+
+            <input type="text" id="nameInput" placeholder="Seu Nome de Usuário" style="display: none;" />
+
+            <input type="email" id="email" placeholder="Email" />
+            <input type="password" id="password" placeholder="Senha" />
+
+            <button id="authBtn" class="main-btn">
+                Entrar
+            </button>
+
+            <p id="error-message"
+                style="color: #f87171; font-size: 0.875rem; margin-top: 1rem; text-align: center; height: 1.25rem;"></p>
+
+            <p class="text-sm" style="color: var(--text-muted); margin-top: 1rem; text-align: center;">
+                <a href="#" id="toggleFormLink"
+                    style="font-weight: 600; color: var(--accent); text-decoration: none;">Criar uma conta</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="main-container" class="hidden-opacity fade-container">
+        <nav>
+            <h1 style="color: var(--accent);">Portal da Leitura</h1>
+
+            <div>
+                <button class="nav-btn" onclick="scrollToSection('available-section')">Livros Disponíveis</button>
+                <button class="nav-btn" onclick="scrollToSection('rented-section')">Alugados</button>
+                <button class="nav-btn" onclick="scrollToSection('reservations-section')">Reservas</button>
+            </div>
+
+            <div class="user-info">
+                <h2>Olá, <strong id="userName">Usuário</strong></h2>
+                <button id="logoutBtn">
+                    Sair
+                </button>
+            </div>
+        </nav>
+
+        <div id="feedback-message"></div>
+
+        <div class="content-padding">
+            <h3 id="available-section" class="section-header">Livros disponíveis</h3>
+
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <input type="text" id="searchInput" placeholder="Buscar por título ou autor..."
+                        onkeyup="filterBooks(this.value)" />
+                </div>
+            </div>
+
+            <div class="book-grid" id="bookGrid">
+
+            </div>
+
+            <h3 id="rented-section" class="section-header">Seus livros alugados</h3>
+            <div class="book-grid" id="rentedBooks">
+
+            </div>
+
+            <h3 id="reservations-section" class="section-header">Minhas Reservas</h3>
+            <div class="book-grid" id="reservedBooks">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const authBtn = document.getElementById("authBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const loginContainer = document.getElementById("login-container");
+        const mainContainer = document.getElementById("main-container");
+
+        const authTitle = document.getElementById("authTitle");
+        const authSubtitle = document.getElementById("authSubtitle");
+        const nameInput = document.getElementById("nameInput");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const errorMsg = document.getElementById("error-message");
+        const toggleFormLink = document.getElementById("toggleFormLink");
+
+        const userNameDisplay = document.getElementById("userName");
+        const feedbackMessage = document.getElementById("feedback-message");
+        const searchInput = document.getElementById("searchInput");
+
+        const bookGrid = document.getElementById("bookGrid");
+        const rentedBooksGrid = document.getElementById("rentedBooks");
+        const reservedBooksGrid = document.getElementById("reservedBooks");
+
+        let livros = [];
+        let loggedInUser = null;
+        let registeredUsers = {};
+        let isRegistering = false;
+
+        const initialBooks = [
+            { id: 1, titulo: "Dom Casmurro", autor: "Machado de Assis", capa: "imagens/livro1.jpg", alugadoPor: null, reservas: [] },
+            { id: 2, titulo: "O Pequeno Príncipe", autor: "Antoine de Saint-Exupéry", capa: "imagens/livro2.jpg", alugadoPor: null, reservas: [] },
+            { id: 3, titulo: "1984", autor: "George Orwell", capa: "imagens/livro3.jpg", alugadoPor: null, reservas: [] },
+            { id: 4, titulo: "A Culpa é das Estrelas", autor: "John Green", capa: "imagens/livro4.jpg", alugadoPor: null, reservas: [] },
+            { id: 5, titulo: "Harry Potter e a Pedra Filosofal", autor: "J.K. Rowling", capa: "imagens/livro5.jpg", alugadoPor: null, reservas: [] }
+        ];
+
+
+        function saveUsers() {
+            localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+        }
+
+        function loadUsers() {
+            const savedUsers = localStorage.getItem('registeredUsers');
+            if (savedUsers) {
+                try {
+                    registeredUsers = JSON.parse(savedUsers);
+                } catch (e) {
+                    console.error("Erro ao carregar usuários.", e);
+                    registeredUsers = {};
+                }
+            } else {
+                registeredUsers = {
+                    "user@teste.com": { password: "1234", name: "UserDemo" },
+                };
+                saveUsers();
+            }
+        }
+
+        function loadState() {
+            loadUsers();
+
+            const savedLivros = localStorage.getItem('portalLivros');
+            if (savedLivros) {
+                try {
+                    livros = JSON.parse(savedLivros);
+                } catch (e) {
+                    console.error("Erro ao carregar livros.", e);
+                    livros = initialBooks;
+                }
+            } else {
+                livros = initialBooks;
+            }
+
+
+            livros = livros.map((livro, index) => ({
+                ...livro,
+                id: livro.id || index + 1,
+                reservas: livro.reservas || []
+            }));
+
+            const savedUser = localStorage.getItem('loggedInUser');
+            if (savedUser) {
+                try {
+
+                    loggedInUser = savedUser.replace(/"/g, '');
+                } catch (e) {
+                    loggedInUser = null;
+                }
+            }
+        }
+
+        function saveState() {
+
+            localStorage.setItem('portalLivros', JSON.stringify(livros));
+            localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+        }
+
+
+        function showFeedback(message, type = 'success') {
+            feedbackMessage.textContent = message;
+
+
+            feedbackMessage.className = '';
+            let bgColorClass = 'feedback-success';
+            if (type === 'error') {
+                bgColorClass = 'feedback-error';
+            } else if (type === 'info') {
+                bgColorClass = 'feedback-info';
+            } else if (type === 'warning') {
+                bgColorClass = 'feedback-warning';
+            }
+
+
+            feedbackMessage.classList.add('translate-x-0', bgColorClass);
+
+
+            feedbackMessage.style.transition = 'all 0.3s ease';
+            feedbackMessage.style.transform = 'translateX(0)';
+            feedbackMessage.style.opacity = '1';
+
+
+            setTimeout(() => {
+                feedbackMessage.style.transform = 'translateX(100%)';
+                feedbackMessage.style.opacity = '0';
+            }, 3000);
+
+
+            setTimeout(() => {
+                feedbackMessage.className = '';
+            }, 3300);
+        }
+
+
+
+        function createBookCard(livro, isRentedByCurrentUser, isReservedByCurrentUser) {
+            const card = document.createElement("div");
+            card.classList.add('book-card');
+
+            let buttonHTML = '';
+            let buttonClass = '';
+
+            if (livro.alugadoPor === null) {
+
+                buttonClass = 'btn-alugar';
+                buttonHTML = `<button class="action-btn ${buttonClass}" onclick="alugarLivro(${livro.id})">Alugar</button>`;
+            } else if (isRentedByCurrentUser) {
+
+                buttonClass = 'btn-devolver';
+                buttonHTML = `<button class="action-btn ${buttonClass}" onclick="devolverLivro(${livro.id})">Devolver</button>`;
+            } else if (isReservedByCurrentUser) {
+
+                const queuePosition = livro.reservas.indexOf(loggedInUser) + 1;
+                buttonClass = 'btn-reservado';
+                buttonHTML = `<button class="action-btn ${buttonClass}" onclick="cancelarReserva(${livro.id})">Reservado (${queuePosition}º)</button>`;
+            } else {
+
+                buttonClass = 'btn-reservar';
+                buttonHTML = `<button class="action-btn ${buttonClass}" onclick="reservarLivro(${livro.id})">Reservar</button>`;
+            }
+
+
+            let statusHTML = '';
+            if (livro.alugadoPor !== null) {
+                if (livro.alugadoPor !== loggedInUser) {
+                    statusHTML += `<p style="color: var(--text-muted); font-size: 0.75rem;">Alugado por: ${livro.alugadoPor}</p>`;
+                }
+
+                if (livro.reservas.length > 0) {
+                    statusHTML += `<p style="color: #ef4444; font-size: 0.7rem; margin-top: 0.25rem;">${livro.reservas.length} reserva(s) na fila</p>`;
+                }
+            }
+
+
+            card.innerHTML = `
+                <img src="${livro.capa}" alt="Capa de ${livro.titulo}" onerror="this.onerror=null; this.src='https://placehold.co/900x220/1f2937/ffffff?text=Capa+Indisponível';">
+                <div>
+                    <h4>${livro.titulo}</h4>
+                    <p>${livro.autor}</p>
+                    ${statusHTML}
+                </div>
+                ${buttonHTML}
+            `;
+            return card;
+        }
+
+        function carregarLivros(searchTerm = '') {
+            bookGrid.innerHTML = "";
+            const lowerCaseSearchTerm = searchTerm.toLowerCase().trim();
+
+            let todosLivros = livros;
+
+
+            if (lowerCaseSearchTerm) {
+                todosLivros = todosLivros.filter(livro =>
+                    livro.titulo.toLowerCase().includes(lowerCaseSearchTerm) ||
+                    livro.autor.toLowerCase().includes(lowerCaseSearchTerm)
+                );
+            }
+
+            const livrosParaExibir = todosLivros;
+
+            if (livrosParaExibir.length === 0 && lowerCaseSearchTerm) {
+                bookGrid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1 / -1;">Nenhum livro encontrado para "${searchTerm}".</p>`;
+            } else if (livrosParaExibir.length === 0) {
+                bookGrid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1 / -1;">A lista de livros está vazia.</p>';
+            } else {
+
+                livrosParaExibir.forEach((livro) => {
+                    const isRentedByCurrentUser = livro.alugadoPor === loggedInUser;
+                    const isReservedByCurrentUser = livro.reservas.includes(loggedInUser);
+
+
+                    if (!isRentedByCurrentUser) {
+                        const card = createBookCard(livro, isRentedByCurrentUser, isReservedByCurrentUser);
+                        bookGrid.appendChild(card);
+                    }
+                });
+            }
+
+            atualizarAlugados();
+            atualizarReservas();
+        }
+
+        function atualizarReservas() {
+            reservedBooksGrid.innerHTML = "";
+
+            const livrosReservados = livros.filter(l => l.reservas.includes(loggedInUser) && l.alugadoPor !== loggedInUser);
+
+            if (livrosReservados.length === 0) {
+                reservedBooksGrid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1 / -1;">Você não tem reservas ativas.</p>';
+                return;
+            }
+
+            livrosReservados.forEach((livro) => {
+                const queuePosition = livro.reservas.indexOf(loggedInUser) + 1;
+                const card = document.createElement("div");
+                card.classList.add('book-card');
+
+                card.innerHTML = `
+                    <img src="${livro.capa}" alt="Capa de ${livro.titulo}" onerror="this.onerror=null; this.src='https://placehold.co/900x220/1f2937/ffffff?text=Capa+Indisponível';">
+                    <div>
+                        <h4>${livro.titulo}</h4>
+                        <p style="margin-bottom: 0.5rem;">Posição na fila: <strong style="color: var(--accent);">${queuePosition}º</strong></p>
+                        <p style="color: var(--text-muted); font-size: 0.75rem;">Alugado por: ${livro.alugadoPor}</p>
+                    </div>
+                    <button class="action-btn btn-cancelar" onclick="cancelarReserva(${livro.id})">Cancelar Reserva</button>
+                `;
+                reservedBooksGrid.appendChild(card);
+            });
+        }
+
+        function atualizarAlugados() {
+            rentedBooksGrid.innerHTML = "";
+            const livrosAlugados = livros.filter(l => l.alugadoPor === loggedInUser);
+
+            if (livrosAlugados.length === 0) {
+                rentedBooksGrid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1 / -1;">Você não tem livros alugados no momento.</p>';
+                return;
+            }
+
+            livrosAlugados.forEach((livro) => {
+                const card = document.createElement("div");
+                card.classList.add('book-card');
+
+                const reservasMsg = livro.reservas.length > 0 ?
+                    `<p style="color: var(--accent); font-size: 0.7rem; margin-top: 0.25rem; margin-bottom: 0.5rem;">
+                                ${livro.reservas.length} pessoa(s) na fila.
+                            </p>` : '';
+
+                card.innerHTML = `
+                    <img src="${livro.capa}" alt="Capa de ${livro.titulo}" onerror="this.onerror=null; this.src='https://placehold.co/900x220/1f2937/ffffff?text=Capa+Indisponível';">
+                    <div>
+                        <h4>${livro.titulo}</h4>
+                        <p>${livro.autor}</p>
+                        ${reservasMsg}
+                    </div>
+                    <button class="action-btn btn-devolver" onclick="devolverLivro(${livro.id})">Devolver</button>
+                `;
+                rentedBooksGrid.appendChild(card);
+            });
+        }
+
+        function alugarLivro(livroId) {
+            if (!loggedInUser) return showFeedback("Você precisa estar logado para alugar.", 'error');
+
+            const livro = livros.find(l => l.id === livroId);
+            if (livro && livro.alugadoPor === null) {
+                livro.alugadoPor = loggedInUser;
+                saveState();
+                carregarLivros(searchInput.value);
+                showFeedback(`Você alugou "${livro.titulo}"!`, 'success');
+            } else {
+                showFeedback("O livro não está disponível para aluguel.", 'info');
+            }
+        }
+
+        function reservarLivro(livroId) {
+            if (!loggedInUser) return showFeedback("Você precisa estar logado para reservar.", 'error');
+
+            const livro = livros.find(l => l.id === livroId);
+            if (!livro) return;
+
+            if (livro.alugadoPor === loggedInUser) {
+                return showFeedback(`Você já está com "${livro.titulo}" alugado.`, 'warning');
+            }
+
+            if (livro.reservas.includes(loggedInUser)) {
+                return showFeedback(`"${livro.titulo}" já está na sua lista de reservas.`, 'warning');
+            }
+
+            if (livro.alugadoPor === null) {
+                return showFeedback(`"${livro.titulo}" está disponível! Alugue diretamente.`, 'info');
+            }
+
+            livro.reservas.push(loggedInUser);
+            saveState();
+            carregarLivros(searchInput.value);
+            showFeedback(`"${livro.titulo}" reservado! Você é o ${livro.reservas.length}º da fila.`, 'success');
+        }
+
+        function cancelarReserva(livroId) {
+            if (!loggedInUser) return;
+            const livro = livros.find(l => l.id === livroId);
+            if (!livro) return;
+
+            const index = livro.reservas.indexOf(loggedInUser);
+            if (index > -1) {
+                livro.reservas.splice(index, 1);
+                saveState();
+                carregarLivros(searchInput.value);
+                showFeedback(`Reserva de "${livro.titulo}" cancelada.`, 'info');
+            }
+        }
+
+        function devolverLivro(livroId) {
+            const livro = livros.find(l => l.id === livroId);
+            if (livro && livro.alugadoPor === loggedInUser) {
+                const titulo = livro.titulo;
+
+                if (livro.reservas.length > 0) {
+
+                    const proximoUsuario = livro.reservas.shift();
+                    livro.alugadoPor = proximoUsuario;
+                    saveState();
+                    showFeedback(`O livro "${titulo}" foi devolvido e alugado automaticamente para ${proximoUsuario}.`, 'info');
+                } else {
+
+                    livro.alugadoPor = null;
+                    saveState();
+                    showFeedback(`Você devolveu "${titulo}".`, 'info');
+                }
+
+                carregarLivros(searchInput.value);
+            }
+        }
+
+        function filterBooks(term) {
+            carregarLivros(term);
+        }
+
+
+
+        function toggleForm(forceLogin = false) {
+            isRegistering = !isRegistering && !forceLogin;
+            errorMsg.textContent = "";
+            nameInput.value = "";
+            emailInput.value = "";
+            passwordInput.value = "";
+
+            if (isRegistering) {
+                authTitle.textContent = "Cadastro";
+                authSubtitle.textContent = "Crie sua conta para começar a ler.";
+                nameInput.style.display = 'block';
+                authBtn.textContent = "Cadastrar";
+                toggleFormLink.textContent = "Já tem conta? Voltar para o Login";
+            } else {
+                authTitle.textContent = "Login";
+                authSubtitle.textContent = "Seja Bem-vindo(a) ao Portal da Leitura";
+                nameInput.style.display = 'none';
+                authBtn.textContent = "Entrar";
+                toggleFormLink.textContent = "Criar uma conta";
+            }
+        }
+
+        function handleAuth() {
+            const email = emailInput.value.trim();
+            const senha = passwordInput.value.trim();
+            const name = nameInput.value.trim();
+            errorMsg.textContent = "";
+
+            if (!email || !senha || (isRegistering && !name)) {
+                errorMsg.textContent = "Por favor, preencha todos os campos.";
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                errorMsg.textContent = "Por favor, insira um email válido.";
+                return;
+            }
+
+            if (isRegistering) {
+
+                if (registeredUsers[email]) {
+                    errorMsg.textContent = "Este email já está cadastrado.";
+                    return;
+                }
+
+                registeredUsers[email] = {
+                    password: senha,
+                    name: name
+                };
+                saveUsers();
+                showFeedback("Cadastro realizado com sucesso! Faça login.", 'success');
+
+                toggleForm(true);
+            } else {
+
+                const user = registeredUsers[email];
+                if (user && user.password === senha) {
+                    loggedInUser = user.name;
+                    saveState();
+
+
+                    loginContainer.style.opacity = '0';
+                    loginContainer.style.transform = 'translateY(20px)';
+
+                    setTimeout(() => {
+                        loginContainer.style.display = 'none';
+
+                        mainContainer.classList.remove("hidden-opacity");
+                        mainContainer.classList.add("visible-opacity");
+
+                        userNameDisplay.textContent = loggedInUser;
+                        carregarLivros();
+
+                        window.scrollTo(0, 0);
+                    }, 1000);
+                } else {
+                    errorMsg.textContent = "Email ou senha incorretos!";
+                }
+            }
+        }
+
+
+        function initApp() {
+            loadState();
+
+            if (loggedInUser) {
+
+                loginContainer.style.display = 'none';
+                mainContainer.classList.remove("hidden-opacity");
+                mainContainer.classList.add("visible-opacity");
+                userNameDisplay.textContent = loggedInUser;
+                carregarLivros();
+            } else {
+
+                toggleForm(true);
+                loginContainer.style.display = 'flex';
+                mainContainer.classList.add("hidden-opacity");
+            }
+        }
+
+
+
+        authBtn.addEventListener("click", handleAuth);
+
+        toggleFormLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            toggleForm();
+        });
+
+
+        logoutBtn.addEventListener("click", () => {
+            loggedInUser = null;
+            saveState();
+
+
+            mainContainer.classList.remove("visible-opacity");
+            mainContainer.classList.add("hidden-opacity");
+
+            setTimeout(() => {
+
+                loginContainer.style.display = 'flex';
+
+
+                nameInput.value = "";
+                emailInput.value = "";
+                passwordInput.value = "";
+                errorMsg.textContent = "";
+                if (searchInput) searchInput.value = "";
+
+                toggleForm(true);
+
+                loginContainer.style.opacity = '1';
+                loginContainer.style.transform = 'translateY(0)';
+
+            }, 1000);
+        });
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+        }
+
+
+        window.alugarLivro = alugarLivro;
+        window.devolverLivro = devolverLivro;
+        window.reservarLivro = reservarLivro;
+        window.cancelarReserva = cancelarReserva;
+        window.scrollToSection = scrollToSection;
+        window.filterBooks = filterBooks;
+
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
